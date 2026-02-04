@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="utf-8" />
+    <title>Tính tổng tiền đơn</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+
+    <style>
+        :root {
+            color-scheme: light;
+            --bg: #f3f6fb;
+            --surface: #ffffff;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --primary: #3a7bd5;
+            --primary-dark: #2f62b1;
+            --accent: #00d2ff;
+            --danger: #e53e3e;
+            --border: #e5e7eb;
+            --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+            --shadow-soft: 0 4px 12px rgba(15, 23, 42, 0.06);
+            --radius: 14px;
+            --radius-sm: 10px;
+            --transition: 180ms ease;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            margin: 0;
+            background: radial-gradient(circle at top, #f8fbff 0, #eef2f9 40%, var(--bg) 100%);
+            color: var(--text);
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            padding: 22px 16px;
+            text-align: center;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 28px auto 40px;
+            background: var(--surface);
+            padding: 26px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        h2 {
+            border-bottom: 2px solid #eef2f7;
+            padding-bottom: 8px;
+            margin-top: 22px;
+            color: #0f172a;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: flex;
+            flex-direction: column;
+            font-weight: 600;
+            color: #111827;
+            font-size: 14px;
+        }
+
+        input {
+            margin-top: 8px;
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: #fbfdff;
+            outline: none;
+            transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
+        }
+
+        input:focus {
+            border-color: #86b7ff;
+            box-shadow: 0 0 0 4px rgba(58, 123, 213, 0.15);
+            transform: translateY(-1px);
+        }
+
+        button {
+            padding: 12px 16px;
+            width: 300px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 18px;
+            transition: transform var(--transition), box-shadow var(--transition), filter var(--transition);
+            box-shadow: 0 8px 18px rgba(58, 123, 213, 0.25);
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.03);
+            box-shadow: 0 12px 22px rgba(58, 123, 213, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+        }
+
+        th,
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #edf2f7;
+            text-align: left;
+        }
+
+        th {
+            background: #f6f8fc;
+            color: #111827;
+            font-weight: 600;
+        }
+
+        tbody tr {
+            transition: background var(--transition);
+        }
+
+        tbody tr:hover {
+            background: #f7fbff;
+        }
+
+        .total {
+            font-weight: 700;
+            font-size: 17px;
+            color: #0f766e;
+            background: #f0fdfa;
+        }
+
+        .history {
+            margin-top: 36px;
+        }
+
+        .danger {
+            background: linear-gradient(135deg, #f87171, var(--danger));
+            box-shadow: 0 8px 18px rgba(229, 62, 62, 0.22);
+        }
+
+        .danger:hover {
+            filter: brightness(1.03);
+            box-shadow: 0 12px 22px rgba(229, 62, 62, 0.28);
+        }
+
+        .history-date-row {
+            background: #f1f5f9;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .btn-small {
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            width: auto;
+            margin: 0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>Tính tổng tiền đơn</header>
+
+    <div class="container">
+        <h2>Nhập thông tin</h2>
+
+        <div class="form-grid">
+            <label>Đơn ghép 4 <input id="ghep4" type="number" min="0" value="0"></label>
+            <label>Đơn ghép 3 <input id="ghep3" type="number" min="0" value="0"></label>
+            <label>Đơn ghép 2 <input id="ghep2" type="number" min="0" value="0"></label>
+            <label>Đơn lẻ <input id="le" type="number" min="0" value="0"></label>
+            <label>Số KM <input id="km" type="number" min="0" value="0"></label>
+            <label>Tiền TIP <input id="tip" type="number" min="0" value="0"></label>
+        </div>
+
+        <button onclick="calc()">Tính tổng</button>
+
+        <h2>Kết quả</h2>
+        <table id="resultTable">
+            <tbody>
+                <tr>
+                    <th>Tổng số đơn</th>
+                    <td>0</td>
+                </tr>
+                <tr>
+                    <th>Tiền đơn</th>
+                    <td>0</td>
+                </tr>
+                <tr>
+                    <th>Phí đơn con</th>
+                    <td>0</td>
+                </tr>
+                <tr>
+                    <th>Phí theo thứ tự</th>
+                    <td>0</td>
+                </tr>
+                <tr>
+                    <th>Tiền xăng</th>
+                    <td>0</td>
+                </tr>
+                <tr>
+                    <th>Tiền TIP</th>
+                    <td>0</td>
+                </tr>
+                <tr class="total">
+                    <th>Tổng cộng</th>
+                    <td>0</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- THỐNG KÊ -->
+        <div class="history">
+            <h2>📊 Thống kê tổng</h2>
+            <table>
+                <tbody>
+                    <tr>
+                        <th>Tổng lượt tính</th>
+                        <td id="stt_count">0</td>
+                    </tr>
+                    <tr>
+                        <th>Tổng số đơn</th>
+                        <td id="stt_don">0</td>
+                    </tr>
+                    <tr>
+                        <th>Tổng tiền</th>
+                        <td id="stt_tien">0</td>
+                    </tr>
+                    <tr>
+                        <th>Tổng tiền xăng</th>
+                        <td id="stt_xang">0</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- LỊCH SỬ -->
+        <div class="history">
+            <h2>🕘 Lịch sử tính</h2>
+            <table id="historyTable">
+                <thead>
+                    <tr>
+                        <th>Thời gian</th>
+                        <th>Đơn</th>
+                        <th>Xăng</th>
+                        <th>Tổng tiền</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+
+            <button class="danger" onclick="clearHistory()">Xóa lịch sử</button>
+        </div>
+    </div>
+
+    <script>
+        const PRICE = { ghep4: 40100, ghep3: 30300, ghep2: 19500, le: 13500 };
+        const fmt = n => n.toLocaleString("vi-VN");
+        const KEY = "LICH_SU_TINH_DON";
+
+        function getDateKey(date) {
+            const d = new Date(date);
+            const day = String(d.getDate()).padStart(2, "0");
+            const month = String(d.getMonth() + 1).padStart(2, "0");
+            const year = d.getFullYear();
+            return `${day}/${month}/${year}`;
+        }
+
+        function getHistory() {
+            return JSON.parse(localStorage.getItem(KEY) || "[]");
+        }
+
+        function saveHistory(data) {
+            const history = getHistory();
+            history.unshift(data);
+            localStorage.setItem(KEY, JSON.stringify(history));
+            renderHistory();
+            renderStats();
+        }
+
+        function calc() {
+            const g4 = +ghep4.value || 0;
+            const g3 = +ghep3.value || 0;
+            const g2 = +ghep2.value || 0;
+            const leDon = +le.value || 0;
+            const km = +document.getElementById("km").value || 0;
+            const tip = +document.getElementById("tip").value || 0;
+
+            const tienDon =
+                g4 * PRICE.ghep4 + g3 * PRICE.ghep3 + g2 * PRICE.ghep2 + leDon * PRICE.le;
+
+            const donCon = g4 * 4 + g3 * 3 + g2 * 2;
+            const tongDon = donCon + leDon;
+
+            let phiDonCon = 0;
+            for (let i = 1; i <= donCon; i++) {
+                if (i >= 9 && i <= 13) phiDonCon += 2000;
+                else if (i >= 14) phiDonCon += 4000;
+            }
+
+            let phiThuTu = 0;
+            for (let i = 14; i <= tongDon; i++) {
+                phiThuTu += i <= 24 ? 4000 : 6000;
+            }
+
+            const tienXang = Math.round(((km * 10) / 31) * 1000);
+            const tongCong = tienDon + phiDonCon + phiThuTu + tip - tienXang;
+
+            const rows = resultTable.rows;
+            rows[0].cells[1].innerText = tongDon;
+            rows[1].cells[1].innerText = fmt(tienDon);
+            rows[2].cells[1].innerText = fmt(phiDonCon);
+            rows[3].cells[1].innerText = fmt(phiThuTu);
+            rows[4].cells[1].innerText = "-" + fmt(tienXang);
+            rows[5].cells[1].innerText = fmt(tip);
+            rows[6].cells[1].innerText = fmt(tongCong);
+
+            const now = new Date();
+            saveHistory({
+                time: now.toLocaleString("vi-VN"),
+                dateKey: getDateKey(now),
+                don: tongDon,
+                xang: tienXang,
+                tong: tongCong
+            });
+        }
+
+        function renderHistory() {
+            const tbody = historyTable.querySelector("tbody");
+            tbody.innerHTML = "";
+            const history = getHistory();
+            let currentDate = "";
+            history.forEach(h => {
+                const dateKey = h.dateKey || getDateKey(h.time);
+                if (dateKey !== currentDate) {
+                    currentDate = dateKey;
+                    tbody.innerHTML += `
+                        <tr class="history-date-row">
+                            <td colspan="3">${currentDate}</td>
+                            <td style="text-align:right;">
+                                <button class="danger btn-small" onclick="deleteByDate('${currentDate}')">Xóa ngày</button>
+                            </td>
+                        </tr>
+                    `;
+                }
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${h.time}</td>
+                        <td>${h.don}</td>
+                        <td>${fmt(h.xang)}</td>
+                        <td>${fmt(h.tong)}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        function renderStats() {
+            const h = getHistory();
+            document.getElementById("stt_count").innerText = h.length;
+            document.getElementById("stt_don").innerText = h.reduce((s, i) => s + i.don, 0);
+            document.getElementById("stt_xang").innerText = fmt(h.reduce((s, i) => s + i.xang, 0));
+            document.getElementById("stt_tien").innerText = fmt(h.reduce((s, i) => s + i.tong, 0));
+        }
+
+        function clearHistory() {
+            if (confirm("Xóa toàn bộ lịch sử?")) {
+                localStorage.removeItem(KEY);
+                renderHistory();
+                renderStats();
+            }
+        }
+
+        function deleteByDate(dateKey) {
+            if (!confirm(`Xóa toàn bộ lịch sử ngày ${dateKey}?`)) return;
+            const filtered = getHistory().filter(h => {
+                const key = h.dateKey || getDateKey(h.time);
+                return key !== dateKey;
+            });
+            localStorage.setItem(KEY, JSON.stringify(filtered));
+            renderHistory();
+            renderStats();
+        }
+
+        renderHistory();
+        renderStats();
+    </script>
+
+</body>
+
+</html>
